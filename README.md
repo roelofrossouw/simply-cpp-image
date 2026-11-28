@@ -4,7 +4,8 @@ C++20 wrapper around OpenCV for loading, saving, displaying, drawing on and pre-
 plus SVG rendering (`sc::image::svg2png`: SVG read by sc-graphics' `sc::graphics::drawing`, drawn with OpenCV),
 `svg2img`, a tool that turns SVG files into PNG, JPEG, WebP, BMP or TIFF images, and
 `sc::image::quality` with its tool `image-quality`: is a camera's picture fit to look at, or is the
-camera covered, blacked out, out of focus or sending broken files.
+camera covered, blacked out, out of focus or sending broken files, and `sc::image::raster`: images
+with alpha for editing (logos trimmed, framed, scaled and laid on a canvas), in place of ImageMagick.
 
 **Documentation:** the [simply-cpp wiki](https://github.com/roelofrossouw/simply-cpp/wiki) has an [images guide](https://github.com/roelofrossouw/simply-cpp/wiki/Images) and the [sc-image reference](https://github.com/roelofrossouw/simply-cpp/wiki/Reference-sc-image), plus [getting started](https://github.com/roelofrossouw/simply-cpp/wiki/Getting-Started) for the whole suite.
 
@@ -32,6 +33,8 @@ sudo apt -y install simply-cpp-dev simply-cpp-image-dev
 - **OpenCV** (core, imgproc, imgcodecs, dnn, ml and videoio) - `libopencv-dev` on apt, `opencv` on brew; installed automatically if missing when building from source. It's dynamically linked, so it must also be present on whichever machine runs a binary linked against sc-image - the build does not bundle it.
 - **simply-cpp-graphics (sc-graphics)** - the canvas sc::image::picture implements, and the SVG reader
   `sc::image::svg2png` uses.
+- **giflib** - `sc::image::raster` reads GIF with it (OpenCV reads GIF only from 4.11): `libgif-dev`
+  on apt, `giflib` on brew; installed automatically if missing when building from source.
 
 ## Usage
 
@@ -92,6 +95,34 @@ sc::image::picture right_face{"right.jpg"};
 const auto comparison = sc::image::picture::side_by_side(left_face, right_face);
 comparison.save("comparison.jpg");
 ```
+
+### Editing images with alpha (`sc::image::raster`)
+
+`sc::image::raster` holds eight-bit RGBA pixels. It reads PNG, JPEG (turned upright by its EXIF
+orientation), GIF, WebP, BMP and TIFF (their first frame or page), and writes PNG, JPEG, WebP, BMP
+and TIFF without the source's metadata. JPEG and BMP have no alpha, so it lays the image on white
+for them. The edits work in place:
+
+```cpp
+#include <sc/image/raster.h>
+
+auto logo = sc::image::raster::open("upload.png");
+logo.border(sc::color::White, {10, 10});
+logo.trim(5000.0 / 65535);                        // fuzz from 0 to 1, as ImageMagick measures it
+logo.resize({0, 300});                             // 0: kept in proportion
+sc::image::raster canvas{{776, 300}, sc::color::White};
+canvas.composite(logo, {776 - logo.size().width(), 0});
+canvas.draw(sc::line{{2, 95}, {2000, 95}}, sc::graphics::stroke{sc::image::color_of("green")});
+canvas.save("logo.jpg", 90);                       // the format from the extension
+```
+
+There is also `crop()`, `extent()` (a new canvas, the image placed at an offset that may be
+negative), `transparent()` (colours within a fuzz made transparent), `opacity()`,
+`raster::gradient()` (vertical, alpha premultiplied, so transparent to white fades in white), `flip()`,
+`flop()`, `rotate()` (any angle; the canvas grows) and `pixel()` to read or set one pixel.
+`sc::image::color_of()` reads CSS colours plus `#rrggbbaa`, and throws for text that isn't one.
+Resizing averages areas to shrink and uses Lanczos to grow, with alpha premultiplied so transparent
+pixels don't darken the edges.
 
 ### Warnings about damaged files
 

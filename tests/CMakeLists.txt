@@ -11,6 +11,8 @@ add_sc_test(svg2png LABELS unit)
 add_dependencies(test-svg2png copy_sc_image_resources)
 add_sc_test(opencv LABELS unit)
 add_dependencies(test-opencv copy_sc_image_resources)
+add_sc_test(raster LABELS unit)
+add_dependencies(test-raster copy_sc_image_resources)
 add_sc_test(video LABELS unit)
 add_sc_test(image_quality LABELS unit)
 

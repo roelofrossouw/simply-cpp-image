@@ -43,6 +43,34 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif ()
 add_sc_object(opencv INCLUDE_DIRS ${SC_IMAGE_JPEG_INCLUDE} LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS} ${CMAKE_DL_LIBS}
         PUBLIC_LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS} ${CMAKE_DL_LIBS})
+# Images with alpha for editing (sc::image::raster): read from PNG, JPEG, GIF (giflib: OpenCV
+# reads GIF only from 4.11), WebP, BMP and TIFF; trimmed, framed, scaled, laid over each other.
+# Found by hand: CMake's FindGIF needs the C language, here and in every project finding sc-image.
+# Frameworks last: Mono's framework holds an old giflib 4 header.
+macro(sc_image_find_gif)
+    set(SC_IMAGE_FIND_FRAMEWORK "${CMAKE_FIND_FRAMEWORK}")
+    set(CMAKE_FIND_FRAMEWORK LAST)
+    find_path(SC_IMAGE_GIF_INCLUDE_DIR gif_lib.h)
+    find_library(SC_IMAGE_GIF_LIBRARY NAMES gif)
+    set(CMAKE_FIND_FRAMEWORK "${SC_IMAGE_FIND_FRAMEWORK}")
+endmacro()
+sc_image_find_gif()
+if (NOT SC_IMAGE_GIF_INCLUDE_DIR OR NOT SC_IMAGE_GIF_LIBRARY)
+    if (UNIX AND EXISTS "/usr/bin/apt")
+        execute_process(COMMAND sudo apt -y install libgif-dev)
+    elseif (APPLE)
+        execute_process(COMMAND brew install giflib)
+    endif ()
+    unset(SC_IMAGE_GIF_INCLUDE_DIR CACHE)
+    unset(SC_IMAGE_GIF_LIBRARY CACHE)
+    sc_image_find_gif()
+    if (NOT SC_IMAGE_GIF_INCLUDE_DIR OR NOT SC_IMAGE_GIF_LIBRARY)
+        message(FATAL_ERROR "giflib not found: install libgif-dev (or giflib)")
+    endif ()
+endif ()
+message(STATUS "giflib: ${SC_IMAGE_GIF_LIBRARY}")
+add_sc_object(raster INCLUDE_DIRS ${SC_IMAGE_GIF_INCLUDE_DIR} LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS} ${SC_IMAGE_GIF_LIBRARY}
+        PUBLIC_LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS} ${SC_IMAGE_GIF_LIBRARY})
 # Whether a camera's picture is fit to look at: covered, dark, blurred, one colour, broken.
 add_sc_object(image_quality LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS})
 # Video files read frame by frame (OpenCV's videoio), each frame an sc::image.
@@ -95,4 +123,4 @@ set(CPACK_COMPONENTS_ALL runtime development)
 # The library has sc-core built in; the tools and demos load libsc-core-shared (simply-cpp), and
 # the CMake config finds sc-core (simply-cpp-dev).
 package_sc_module(DEPENDS "simply-cpp (>= 4.0.0~)" "simply-cpp-graphics (>= 8.0.0~)"
-        DEV_DEPENDS "simply-cpp-dev (>= 4.0.0~)" "simply-cpp-geometry-dev (>= 1.0.0~)" "simply-cpp-graphics-dev (>= 8.0.0~)" libopencv-dev)
+        DEV_DEPENDS "simply-cpp-dev (>= 4.0.0~)" "simply-cpp-geometry-dev (>= 1.0.0~)" "simply-cpp-graphics-dev (>= 8.0.0~)" libopencv-dev libgif-dev)
