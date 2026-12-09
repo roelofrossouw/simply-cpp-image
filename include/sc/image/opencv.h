@@ -214,6 +214,8 @@ namespace sc::image {
     private:
         friend class video; // makes its frames
         friend struct quality; // measures its pixels
+        friend class video_writer; // encodes it
+        friend class video_tiler; // composes and labels its frames
 
         std::unique_ptr<impl::internals> impl;
         size_i size_;

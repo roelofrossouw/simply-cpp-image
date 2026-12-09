@@ -195,6 +195,33 @@ while (const auto frame = clip.next(std::chrono::seconds(1))) // a frame a secon
 it, within half a frame), so a frame rate that doesn't divide `every` doesn't make them drift; the
 frames between are skipped without being decoded. sc-ai's `sc-ai-demo --video` runs YOLO this way.
 
+### Writing video, and dashcams tiled into one
+
+`sc::image::video_writer` (`video_writer.h`) writes frames to an H.264 MP4 (High profile, 4:2:0, no
+sound) with its index in front, so a browser's `<video>` plays it while it downloads. It writes to
+`<file>.partial.mp4` and renames on `close()`, so a half-written video never sits under the real name.
+
+`sc::image::video_tiler` (`video_tiler.h`) puts several cameras' videos side by side in one, lined up by
+when each was recorded: a vehicle's front, rear and cabin dashcams playing together. Files with the
+same camera name share a cell, one after the other (dashcams write a file every minute or three). Each
+cell is labelled with the camera and the time it shows; a camera without video at a moment is black
+("no video"), and stretches with no video at all (a parked vehicle) are skipped unless `skip_idle` is off.
+
+```cpp
+sc::image::video_tiler tiler;                       // or {{.fps = 15, .cell = {640, 360}, .columns = 2}}
+tiler.add("20261209_103000_F.mp4", "Front")         // start time from the file name
+     .add("20261209_103002_F.mp4", "Front")         // the next file: same cell
+     .add("20261209_103000_R.mp4", "Rear")
+     .add("cabin.mp4", "Cabin", start);             // or given
+const auto made = tiler.write("tiled.mp4");         // made.size, .frames, .length, .start, .end
+```
+
+A start time comes from the file name (`20261209_103015`, `2026_1209_103015`, `2026-12-09 10.30.15`,
+`261209-103015`, ...), else from the MP4's own creation time, else `add()` throws: give it. Times are
+taken as written, without a time zone. The fps defaults to the fastest input's (at most 30), the cell to
+the largest input's shape with the grid at most 1920 wide. Three 1080p/720p cameras at 30 fps tile at
+about 4x real time on an M1 Max.
+
 ### Camera pictures' quality
 
 `sc::image::quality` (`image_quality.h`) tells whether a camera's picture is fit to look at, from

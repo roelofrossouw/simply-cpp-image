@@ -14,6 +14,7 @@ add_dependencies(test-opencv copy_sc_image_resources)
 add_sc_test(raster LABELS unit)
 add_dependencies(test-raster copy_sc_image_resources)
 add_sc_test(video LABELS unit)
+add_sc_test(video_tiler LABELS unit)
 add_sc_test(image_quality LABELS unit)
 
 # The svg2img tool, run as a user would: a file next to its input, and another type and size.

@@ -76,6 +76,10 @@ add_sc_object(image_quality LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-gr
 # Video files read frame by frame (OpenCV's videoio), each frame an sc::image.
 add_sc_object(video LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS}
         PUBLIC_LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS})
+# Videos written frame by frame: H.264 in MP4 with its index in front, for browsers.
+add_sc_object(video_writer LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS})
+# Several cameras' videos tiled into one, lined up by when they were recorded (dashcams).
+add_sc_object(video_tiler LINK_LIBRARIES sc::sc-core sc::sc-geometry sc::sc-graphics ${OpenCV_LIBS})
 
 ######################
 # Exported Libraries #
