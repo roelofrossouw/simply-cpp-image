@@ -190,6 +190,12 @@ int main() {
         CHECK_NOTHROW(tiler.add(nameless, "Given", at(9, 0, 0)));
         CHECK_THROWS_AS(tiler.add(scratch / "missing_20261209_103000.mp4"), std::runtime_error);
         CHECK_THROWS_AS(sc::image::video_tiler({.cell = {100, 0}}), std::invalid_argument);
+        // Stopped part way (a time limit in the progress report): nothing left behind.
+        sc::image::video_tiler stopped{{.fps = 10}};
+        stopped.add(front1, "Front").add(rear, "Rear");
+        CHECK_THROWS_AS(stopped.write(scratch / "stopped.mp4", [](auto, auto) { throw std::runtime_error("out of time"); }), std::runtime_error);
+        CHECK(!std::filesystem::exists(scratch / "stopped.mp4"));
+        CHECK(!std::filesystem::exists(scratch / "stopped.mp4.partial.mp4"));
     }
 
     std::filesystem::remove_all(scratch);

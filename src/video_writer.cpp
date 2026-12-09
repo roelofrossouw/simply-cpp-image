@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <exception>
 #include <fstream>
 #include <limits>
 #include <stdexcept>
@@ -24,6 +25,7 @@ namespace sc::image {
             size_i size;
             double fps = 0;
             std::size_t frames = 0;
+            int unwinding = 0; // std::uncaught_exceptions() when it was made
             cv::VideoWriter writer;
             bool closed = false;
 
@@ -197,6 +199,7 @@ namespace sc::image {
         impl->partial = file.string() + ".partial.mp4"; // FFmpeg picks the container by the extension
         impl->size = size;
         impl->fps = fps;
+        impl->unwinding = std::uncaught_exceptions();
         if (!impl->writer.open(impl->partial.string(), cv::CAP_FFMPEG, cv::VideoWriter::fourcc('a', 'v', 'c', '1'), fps, cv::Size{size.width(), size.height()}, true) ||
             !impl->writer.isOpened()) {
             impl->discard();
@@ -206,6 +209,12 @@ namespace sc::image {
 
     video_writer::~video_writer() {
         if (!impl || impl->closed) return;
+        // Destroyed by an exception (a failed or stopped write): the partial video is thrown away,
+        // not finished under the real name.
+        if (std::uncaught_exceptions() > impl->unwinding) {
+            impl->discard();
+            return;
+        }
         try {
             close();
         } catch (...) {

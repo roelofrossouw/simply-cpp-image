@@ -27,6 +27,8 @@ namespace sc::image {
         video_writer(const std::filesystem::path &file, size_i size, double fps);
 
         /// Closes the file if close() wasn't called, without throwing (a failure is lost: call close()).
+        /// Destroyed while an exception unwinds (a write stopped part way), it throws the partial
+        /// video away instead: nothing is left at the file's name.
         ~video_writer();
 
         video_writer(const video_writer &) = delete;

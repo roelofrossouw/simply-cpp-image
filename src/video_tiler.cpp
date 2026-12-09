@@ -302,9 +302,9 @@ namespace sc::image {
             }
             done += to - from;
         }
+        if (report) report(total, total); // before the file is finished: a report that throws leaves nothing
         out.close();
         made.length = milliseconds{std::llround(static_cast<double>(made.frames) * 1000.0 / fps)};
-        if (report) report(total, total);
         return made;
     }
 }
