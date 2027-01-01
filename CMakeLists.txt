@@ -16,7 +16,7 @@ message(STATUS "SimplyCPP ${SC_MODULE} Version: ${SC_VERSION}")
 find_or_install_package(sc-core simply-cpp-dev simply-cpp 4.0.0) # log_level.h
 find_or_install_package(sc-geometry simply-cpp-geometry-dev simply-cpp-geometry 1.0.0)
 # sc::canvas, which image implements, and sc::drawing, which svg2png reads SVG with.
-find_or_install_package(sc-graphics simply-cpp-graphics-dev simply-cpp-graphics 8.0.0)
+find_or_install_package(sc-graphics simply-cpp-graphics-dev simply-cpp-graphics 9.0.0) # 9.0.0: shared drawings (insets), canvas::paint_drawing()
 
 
 ## OpenCV ##
@@ -126,5 +126,5 @@ endforeach ()
 set(CPACK_COMPONENTS_ALL runtime development)
 # The library has sc-core built in; the tools and demos load libsc-core-shared (simply-cpp), and
 # the CMake config finds sc-core (simply-cpp-dev).
-package_sc_module(DEPENDS "simply-cpp (>= 4.0.0~)" "simply-cpp-graphics (>= 8.0.0~)"
-        DEV_DEPENDS "simply-cpp-dev (>= 4.0.0~)" "simply-cpp-geometry-dev (>= 1.0.0~)" "simply-cpp-graphics-dev (>= 8.0.0~)" libopencv-dev libgif-dev)
+package_sc_module(DEPENDS "simply-cpp (>= 4.0.0~)" "simply-cpp-graphics (>= 9.0.0~)"
+        DEV_DEPENDS "simply-cpp-dev (>= 4.0.0~)" "simply-cpp-geometry-dev (>= 1.0.0~)" "simply-cpp-graphics-dev (>= 9.0.0~)" libopencv-dev libgif-dev)
