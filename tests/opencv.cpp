@@ -413,6 +413,22 @@ int main() {
         CHECK_LT(outside[0] + outside[1] + outside[2], 0.05);
     }
 
+    SECTION("A radial gradient fill: white at the centre to blue at the edge");
+    {
+        const sc::graphics::radial_gradient glow{{50, 50}, 40, {{0, sc::color::White}, {1, sc::color::Blue}}};
+        sc::image::picture canvas{sc::size_i{100, 100}, sc::color::Black};
+        canvas.draw(sc::circle{{50, 50}, 40}, sc::graphics::appearance::filled(glow));
+        const auto centre = colour_at(canvas, 50, 50), halfway = colour_at(canvas, 70, 50), edge = colour_at(canvas, 50, 13);
+        CHECK_LT(0.9, centre[0]);
+        CHECK_LT(0.9, centre[2]);
+        CHECK_NEAR(halfway[0], 0.5, 0.06);
+        CHECK_LT(0.9, halfway[2]);
+        CHECK_LT(edge[0], 0.15);
+        CHECK_LT(0.85, edge[2]);
+        const auto outside = colour_at(canvas, 3, 3);
+        CHECK_LT(outside[0] + outside[1] + outside[2], 0.05);
+    }
+
     SECTION("A bitmap: decoded and stretched into its box, flipped in a drawing");
     {
         // 3 by 2: red, green, blue over blue, green, red.

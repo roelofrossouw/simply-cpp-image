@@ -490,7 +490,8 @@ namespace sc::image {
             blended.convertTo(target(area), target.type());
         }
 
-        // The fill's colours over area: flat, or a gradient's at each pixel's centre (alpha is applied by
+        // The fill's colours over area: flat, or a gradient's (linear or radial) at each pixel's centre;
+        // where a radial one paints nothing (outside its cone), its middle colour (alpha is applied by
         // translucent(); a gradient's stops' alphas are still ignored).
         cv::Mat fill_colours(const sc::graphics::fill &fill, const cv::Rect &area, const int channels) {
             const int type = CV_MAKETYPE(CV_32F, channels);
@@ -500,7 +501,7 @@ namespace sc::image {
             for (int y = 0; y < area.height; ++y) {
                 auto *row = colours.ptr<float>(y);
                 for (int x = 0; x < area.width; ++x) {
-                    const auto here = cvcolor(gradient.colour_at(gradient.offset_of({area.x + x + 0.5, area.y + y + 0.5})), channels);
+                    const auto here = cvcolor(gradient.colour_at(sc::point{area.x + x + 0.5, area.y + y + 0.5}).value_or(fill.colour()), channels);
                     for (int c = 0; c < channels; ++c) row[x * channels + c] = static_cast<float>(here[c]);
                 }
             }
